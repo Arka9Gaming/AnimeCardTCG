@@ -1,5 +1,6 @@
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Image, StyleSheet, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet } from "react-native";
 
 const API = "https://graphql.anilist.co";
 
@@ -86,9 +87,9 @@ export default function Album() {
       columnWrapperStyle={{ gap: 8 }}
       contentContainerStyle={{ padding: 8, gap: 8 }}
       renderItem={({ item }) => (
-        <View style={styles.carte}>
+        <Pressable style={styles.carte} onPress={() => router.push(`/carte/${item.id}`)}>
           <Image source={{ uri: item.image }} style={styles.image} />
-        </View>
+        </Pressable>
       )}
     />
   );
