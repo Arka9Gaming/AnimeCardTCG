@@ -1,6 +1,8 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet } from "react-native";
+import Carte from "../../components/Carte";
+import { getRarete } from "../../utils/rarete";
 
 const API = "https://graphql.anilist.co";
 
@@ -19,6 +21,7 @@ function requete(page) {
   }`;
 }
 
+
 // -------------------------------------------------------------
 // chargerPersonnages()
 // Télécharge les NB_PAGES pages et renvoie un seul tableau de
@@ -30,7 +33,7 @@ function requete(page) {
 // -------------------------------------------------------------
 export async function chargerPersonnages() {
   let toutes = []; // accumule les personnages de toutes les pages
-
+  let card_before = 0;
   for (let page = 1; page <= NB_PAGES; page++) {
     // Envoi de la requête GraphQL pour la page courante
     const reponse = await fetch(API, {
@@ -44,19 +47,22 @@ export async function chargerPersonnages() {
 
     // On transforme chaque personnage brut de l'API en objet simple,
     // avec des noms de champs en français utilisés dans toute l'app
-    const liste = data.data.Page.characters.map((perso) => ({
+    const liste = data.data.Page.characters.map((perso, i) => ({
       id: perso.id,
       nom: perso.name.full,
       image: perso.image.large,
       favoris: perso.favourites,
+      rang: i+1+card_before,
+      rarete : getRarete(i+1+card_before)
     }));
 
+    card_before += 50
     // On ajoute les personnages de cette page à la liste totale
     toutes = [...toutes, ...liste];
   }
-
   // On renvoie la liste complète : c'est l'écran appelant qui
   // décide quoi en faire (l'afficher, tirer un booster, etc.)
+  
   return toutes;
 }
 
@@ -84,11 +90,11 @@ export default function Album() {
       data={cartes}
       keyExtractor={(item) => String(item.id)}
       numColumns={3}
-      columnWrapperStyle={{ gap: 8 }}
-      contentContainerStyle={{ padding: 8, gap: 8 }}
+      columnWrapperStyle={{ gap: 10 }}
+      contentContainerStyle={{ padding: 10, gap: 10 }}
       renderItem={({ item }) => (
         <Pressable style={styles.carte} onPress={() => router.push(`/carte/${item.id}`)}>
-          <Image source={{ uri: item.image }} style={styles.image} />
+          <Carte image={item.image} rarete={item.rarete} />
         </Pressable>
       )}
     />
@@ -97,5 +103,4 @@ export default function Album() {
 
 const styles = StyleSheet.create({
   carte: { flex: 1 },
-  image: { width: "100%", height: 170, borderRadius: 8 },
 });
