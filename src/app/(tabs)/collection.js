@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Carte from "../../components/Carte";
 import { getRarete, RARETES } from "../../utils/rarete";
 
@@ -81,6 +81,8 @@ export default function Album() {
  
  
   const [rarete, setRarete] = useState("TOUTES");
+  const [searchBarText, setsearchBarText] = useState("");
+
   // Tant que les données ne sont pas arrivées : roue de chargement
   if (cartes === null) {
     return <ActivityIndicator size="large" style={{ flex: 1 }} />;
@@ -89,16 +91,33 @@ export default function Album() {
   const RARETE = ["TOUTES", "COMMUNE", "RARE", "LEGENDAIRE", "MYTHIQUE", "IMPOSSIBLE"];
 
   const visibles = (rarete === "TOUTES") ? cartes : cartes.filter((c) => c.rarete === rarete);
+  const resultats = visibles.filter((c) => c.nom.toLowerCase().includes(searchBarText.toLowerCase()));
 
   return (
     <FlatList
-      data={visibles}
+      data={resultats}
       keyExtractor={(item) => String(item.id)}
       numColumns={3}
       columnWrapperStyle={{ gap: 10 }}
       contentContainerStyle={{ padding: 10, gap: 10 }}
+      ListEmptyComponent={
+        <View style={styles.vide}>
+          <Text style={styles.videIcone}>🔍</Text>
+          <Text style={styles.videTitre}>Aucune carte trouvée</Text>
+          <Text style={styles.videTexte}>Essaie un autre nom ou une autre rareté.</Text>
+        </View>
+      }
       ListHeaderComponent={
-        <View style={styles.filtres}>
+        <View style={styles.entete}>
+          <TextInput
+            value={searchBarText}
+            onChangeText={setsearchBarText}
+            placeholder="🔍  Rechercher une carte..."
+            placeholderTextColor="#9A8FAB"
+            style={styles.recherche}
+          />
+          
+          <View style={styles.filtres}>
           {RARETE.map((r) => {
             // Couleur du bouton : celle de la rareté (violet foncé pour "TOUTES", noir pour "IMPOSSIBLE")
             const couleur =
@@ -114,11 +133,12 @@ export default function Album() {
               </Pressable>
             );
           })}
+          </View>
         </View>
        }
       renderItem={({ item }) => (
         <Pressable style={styles.carte} onPress={() => router.push(`/carte/${item.id}`)}>
-          <Carte image={item.image} rarete={item.rarete} />
+          <Carte image={item.image} rarete={item.rarete} name={item.nom}/>
         </Pressable>
       )}
     />
@@ -126,9 +146,27 @@ export default function Album() {
 }
 
 const styles = StyleSheet.create({
-  carte: { flex: 1 },
+  // maxWidth : une carte ne dépasse jamais 1/3 de la largeur, même s'il n'y a qu'un résultat
+  carte: { flex: 1, maxWidth: "31%" },
+  // Le message quand aucune carte ne correspond à la recherche
+  vide: { alignItems: "center", marginTop: 48, paddingHorizontal: 24 },
+  videIcone: { fontSize: 40, marginBottom: 8 },
+  videTitre: { fontSize: 18, fontWeight: "bold", color: "#2C1A3D" },
+  videTexte: { fontSize: 14, color: "#7A6F8A", marginTop: 4, textAlign: "center" },
+  // L'en-tête : la barre de recherche au-dessus de la rangée de boutons
+  entete: { gap: 10, marginBottom: 6 },
+  recherche: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1.5,
+    borderColor: "#D9D0E6",
+    borderRadius: 24,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    fontSize: 15,
+    color: "#2C1A3D",
+  },
   // La rangée de boutons : ils passent à la ligne s'il n'y a plus de place
-  filtres: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginBottom: 6 },
+  filtres: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6 },
   bouton: { borderWidth: 1.5, borderRadius: 20, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: "#FFFFFF" },
   texteBouton: { fontSize: 11, fontWeight: "bold", letterSpacing: 0.5 },
 });
