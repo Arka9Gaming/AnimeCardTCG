@@ -1,16 +1,13 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { ouvrirBooster } from "../../../composant/tirage";
-import { chargerPersonnages } from "./collection";
+import { ouvrirBooster } from "../../composant/tirage";
+import { CollectionContext } from "../../context/CollectionContext";
 
 // Nombre total de personnages à collectionner (3 pages x 50)
 const TOTAL_ALBUM = 150;
 
 export default function Ouvrir() {
-  // personnages = tous les personnages disponibles pour le tirage.
-  // null au départ = "pas encore chargé".
-  const [personnages, setPersonnages] = useState(null);
 
   // cartes = les 5 cartes du booster en cours.
   // Tableau vide = aucun booster ouvert => on affiche l'état 1.
@@ -19,15 +16,10 @@ export default function Ouvrir() {
   // retournees[i] vaut true si la carte numéro i est face visible.
   const [retournees, setRetournees] = useState([]);
 
-  // album = les id des personnages déjà obtenus, sans doublon.
-  // (Gardé en mémoire seulement : il repart à 0 si on relance l'app.)
-  const [album, setAlbum] = useState([]);
-
-  // Au premier affichage (tableau [] = une seule fois),
-  // on charge les personnages depuis l'API.
-  useEffect(() => {
-    chargerPersonnages().then(setPersonnages);
-  }, []);
+  // useContext ouvre la boîte partagée et renvoie l'objet "value" du Provider.
+  // On récupère seulement ce dont l'écran Ouvrir a besoin.
+  // personnages et album se lisent comme avant, ajouterCartes remplace setAlbum.
+  const { personnages, album, ajouterCartes } = useContext(CollectionContext);
 
   // Tant que l'API n'a pas répondu : roue de chargement,
   // pour ne jamais tirer dans une liste vide.
@@ -42,10 +34,7 @@ export default function Ouvrir() {
     setCartes(nouvelles);
     setRetournees([false, false, false, false, false]);
 
-    // new Set(...) supprime les doublons : un personnage déjà
-    // obtenu ne fait pas augmenter le compteur une 2e fois.
-    //Prends l'album actuel (ancien), ajoute les id des 5 nouvelles cartes, enlève les doublons, et enregistre le résultat comme nouvel album
-    setAlbum((ancien) => [...new Set([...ancien, ...nouvelles.map((c) => c.id)])]);
+    ajouterCartes(nouvelles);
   }
 
   // Appui sur une carte : on passe seulement la case i à true.
