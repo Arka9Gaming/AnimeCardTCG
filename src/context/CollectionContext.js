@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState } from "react";
-import { chargerPersonnages } from "../composant/api";
+import { chargerPersonnages } from "../components/api";
 
 // ÉTAPE 1 : créer la "boîte" partagée.
 // createContext fabrique un objet que tous les écrans pourront lire.

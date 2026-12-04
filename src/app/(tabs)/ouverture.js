@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useContext, useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { ouvrirBooster } from "../../composant/tirage";
+import { ouvrirBooster } from "../../components/tirage";
 import { CollectionContext } from "../../context/CollectionContext";
 
 // Nombre total de personnages à collectionner (3 pages x 50)
