@@ -52,18 +52,26 @@ export default function Album() {
       }
       ListHeaderComponent={
         <View style={styles.entete}>
-          {/* TA BRANCHE : le compteur, placé au-dessus de la barre de recherche */}
+          {/* Le compteur, placé au-dessus de la barre de recherche */}
           <Text style={styles.compteur}>
             {album.length} / {personnages.length}
           </Text>
 
-          <TextInput
-            value={searchBarText}
-            onChangeText={setsearchBarText}
-            placeholder="🔍  Rechercher une carte..."
-            placeholderTextColor="#9A8FAB"
-            style={styles.recherche}
-          />
+          {/* La barre : un View en ligne qui contient le champ, puis la croix à droite */}
+          <View style={styles.barre}>
+            <TextInput
+              value={searchBarText}
+              onChangeText={setsearchBarText}
+              placeholder="🔍  Rechercher une carte..."
+              placeholderTextColor="#9A8FAB"
+              style={styles.recherche}
+            />
+            {searchBarText !== "" && (
+              <Pressable style={styles.effacer} onPress={() => setsearchBarText("")}>
+                <Text style={styles.texteEffacer}>✕</Text>
+              </Pressable>
+            )}
+          </View>
 
           <View style={styles.filtres}>
             {RARETE.map((r) => {
@@ -131,16 +139,28 @@ const styles = StyleSheet.create({
   videTexte: { fontSize: 14, color: "#7A6F8A", marginTop: 4, textAlign: "center" },
   // L'en-tête : compteur, barre de recherche, puis rangée de boutons
   entete: { gap: 10, marginBottom: 6 },
-  recherche: {
+  // La barre arrondie : en ligne (row) pour mettre la croix à droite du champ
+  barre: {
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: "#FFFFFF",
     borderWidth: 1.5,
     borderColor: "#D9D0E6",
     borderRadius: 24,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    fontSize: 15,
-    color: "#2C1A3D",
+    paddingLeft: 16,
+    paddingRight: 6,
   },
+  // Le champ prend toute la place restante (flex: 1), la croix garde sa taille
+  recherche: { flex: 1, paddingVertical: 10, fontSize: 15, color: "#2C1A3D" },
+  effacer: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#EEE8F5",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  texteEffacer: { fontSize: 13, fontWeight: "bold", color: "#6B5B80" },
   // La rangée de boutons : ils passent à la ligne s'il n'y a plus de place
   filtres: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6 },
   bouton: { borderWidth: 1.5, borderRadius: 20, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: "#FFFFFF" },
