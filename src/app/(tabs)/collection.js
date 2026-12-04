@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-// useContext (ta branche) + useState (branche du collègue, pour la recherche et le filtre)
 import { useContext, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Carte from "../../components/Carte";
@@ -16,10 +15,10 @@ const RARETE = ["TOUTES", "COMMUNE", "RARE", "LEGENDAIRE", "MYTHIQUE", "IMPOSSIB
 // Composant de l'écran Album
 // -------------------------------------------------------------
 export default function Album() {
-  // TA BRANCHE : les personnages et l'album viennent du Context
+  //les personnages et l'album viennent du Context
   const { personnages, album } = useContext(CollectionContext);
 
-  // BRANCHE DU COLLÈGUE : le filtre de rareté et le texte de recherche
+  //le filtre de rareté et le texte de recherche
   // restent locaux à l'écran Album (useState).
   // PIÈGE : les useState doivent être AVANT le "if ... return" ci-dessous.
   const [rarete, setRarete] = useState("TOUTES");
@@ -30,14 +29,14 @@ export default function Album() {
     return <ActivityIndicator size="large" style={{ flex: 1 }} />;
   }
 
-  // BRANCHE DU COLLÈGUE : filtres. "cartes" est remplacé par "personnages".
+  // filtres. "cartes" est remplacé par "personnages".
   const visibles = rarete === "TOUTES" ? personnages : personnages.filter((c) => c.rarete === rarete);
   const resultats = visibles.filter((c) => c.nom.toLowerCase().includes(searchBarText.toLowerCase()));
 
   return (
     <FlatList
       data={resultats}
-      // TA BRANCHE : redessine la liste quand album change
+      //redessine la liste quand album change
       extraData={album}
       keyExtractor={(item) => String(item.id)}
       numColumns={3}
@@ -93,7 +92,7 @@ export default function Album() {
         </View>
       }
       renderItem={({ item }) => {
-        // TA BRANCHE : true si l'id de ce personnage est dans album
+        //true si l'id de ce personnage est dans album
         const obtenue = album.includes(item.id);
 
         return (
@@ -103,13 +102,15 @@ export default function Album() {
             // une carte masquée ne s'ouvre pas
             disabled={!obtenue}
           >
-            {/* Obtenue : le composant Carte du collègue (bordure selon la rareté).
-                Pas obtenue : ton dos de carte. Carte n'a pas de mode "face cachée",
+            {/* Obtenue : le composant Carte (bordure selon la rareté).
+                Pas obtenue : dos de carte. Carte n'a pas de mode "face cachée",
                 donc on garde la View carteDos. */}
             {obtenue ? (
               <Carte image={item.image} rarete={item.rarete} name={item.nom} />
             ) : (
-              <View style={styles.carteDos} />
+              <View style={styles.carteDos}>
+                <Text style={{ fontSize: 30 }}>✨</Text>
+              </View>
             )}
           </Pressable>
         );
@@ -130,6 +131,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#000000",
     borderWidth: 2,
     borderColor: "gold",
+    alignItems: "center",
+    justifyContent: "center"
   },
   compteur: { fontSize: 16, color: "#555", textAlign: "center" },
   // Le message quand aucune carte ne correspond à la recherche

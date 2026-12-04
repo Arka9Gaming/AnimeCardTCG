@@ -83,7 +83,9 @@ export default function Ouvrir() {
               <Image source={{ uri: c.image }} style={[styles.carte, styles.carteFace]} />
             ) : (
       
-              <View style={[styles.carte, styles.carteDos]} />
+              <View style={[styles.carte, styles.carteDos]}>
+                <Text style={{ fontSize: 30 }}>✨</Text>
+              </View>
             )}
           </Pressable>
         ))}
@@ -114,7 +116,7 @@ const styles = StyleSheet.create({
   boutonTexte: { color: "white", fontSize: 16, fontWeight: "bold" },
   grille: { width: 270, flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10 },
   carte: { width: 80, height: 110, borderRadius: 6 },
-  carteDos: { backgroundColor: "#000000", borderWidth: 2, borderColor: "gold" },
+  carteDos: { backgroundColor: "#000000", borderWidth: 2, borderColor: "gold", alignItems: "center", justifyContent: "center" },
   carteFace: { borderWidth: 2, borderColor: "#BDBDBD" },
   indice: { color: "black", fontSize: 13, fontWeight: "bold", textAlign: "center", paddingHorizontal: 50 },
 });
