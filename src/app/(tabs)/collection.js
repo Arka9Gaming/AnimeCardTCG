@@ -23,6 +23,7 @@ export default function Album() {
   // PIÈGE : les useState doivent être AVANT le "if ... return" ci-dessous.
   const [rarete, setRarete] = useState("TOUTES");
   const [searchBarText, setsearchBarText] = useState("");
+  const [gotOnly, setGotOnly] = useState(false);
 
   // Tant que les données ne sont pas arrivées : roue de chargement
   if (personnages === null) {
@@ -32,10 +33,11 @@ export default function Album() {
   // filtres. "cartes" est remplacé par "personnages".
   const visibles = rarete === "TOUTES" ? personnages : personnages.filter((c) => c.rarete === rarete);
   const resultats = visibles.filter((c) => c.nom.toLowerCase().includes(searchBarText.toLowerCase()));
+  const obtenues = gotOnly ? resultats.filter((c) => album.includes(c.id)) : resultats;
 
   return (
     <FlatList
-      data={resultats}
+      data={obtenues}
       //redessine la liste quand album change
       extraData={album}
       keyExtractor={(item) => String(item.id)}
@@ -57,19 +59,29 @@ export default function Album() {
           </Text>
 
           {/* La barre : un View en ligne qui contient le champ, puis la croix à droite */}
-          <View style={styles.barre}>
-            <TextInput
-              value={searchBarText}
-              onChangeText={setsearchBarText}
-              placeholder="🔍  Rechercher une carte..."
-              placeholderTextColor="#9A8FAB"
-              style={styles.recherche}
-            />
-            {searchBarText !== "" && (
-              <Pressable style={styles.effacer} onPress={() => setsearchBarText("")}>
-                <Text style={styles.texteEffacer}>✕</Text>
-              </Pressable>
-            )}
+          <View style={styles.ligne}>
+            <View style={styles.barre}>
+              <TextInput
+                value={searchBarText}
+                onChangeText={setsearchBarText}
+                placeholder="🔍  Rechercher une carte..."
+                placeholderTextColor="#9A8FAB"
+                style={styles.recherche}
+              />
+              {searchBarText !== "" && (
+                <Pressable style={styles.effacer} onPress={() => setsearchBarText("")}>
+                  <Text style={styles.texteEffacer}>✕</Text>
+                </Pressable>
+              )}
+
+            </View>
+
+            <Pressable
+              style={[styles.filtreGot, gotOnly ? styles.filtreActifGot : styles.filtreNonActifGot]}
+              onPress={() => setGotOnly(!gotOnly)}
+            >
+              <Text style={styles.texteFiltreGot}>OBTENUES</Text>
+            </Pressable>
           </View>
 
           <View style={styles.filtres}>
@@ -144,6 +156,7 @@ const styles = StyleSheet.create({
   entete: { gap: 10, marginBottom: 6 },
   // La barre arrondie : en ligne (row) pour mettre la croix à droite du champ
   barre: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
@@ -168,4 +181,9 @@ const styles = StyleSheet.create({
   filtres: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6 },
   bouton: { borderWidth: 1.5, borderRadius: 20, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: "#FFFFFF" },
   texteBouton: { fontSize: 11, fontWeight: "bold", letterSpacing: 0.5 },
+  ligne: { flexDirection: "row", alignItems: "center", gap: 8 },
+  filtreGot: { borderWidth: 1.5, borderColor: "#D9D0E6", borderRadius: 20, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: "#FFFFFF" },
+  filtreActifGot: { backgroundColor: "#37c237" },
+  filtreNonActifGot: { backgroundColor: "lightgray" },
+  texteFiltreGot: { fontSize: 13, fontWeight: "bold", color: "#2C1A3D" },
 });
