@@ -1,10 +1,14 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useContext, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, Vibration, View } from "react-native";
 import Carte from "../../components/Carte";
+import CarteFlip from "../../components/CarteFlip";
+import Indice from "../../components/Indice";
 import { ouvrirBooster } from "../../components/tirage";
 import { CollectionContext } from "../../context/CollectionContext";
 import { RARETES } from "../../utils/rarete";
+
+
 
 
 // Nombre total de personnages à collectionner (3 pages x 50)
@@ -46,6 +50,10 @@ export default function Ouvrir() {
   // Appui sur une carte : on passe seulement la case i à true.
   // map() crée un nouveau tableau, ce qui fait réafficher l'écran.
   function retourner(i) {
+    if (String(cartes[i].rarete).toUpperCase() === "IMPOSSIBLE" || String(cartes[i].rarete).toUpperCase() === "MYTHIQUE") {
+      // vibre 500 ms, pause 200 ms, vibre 500 ms
+      Vibration.vibrate([0, 500]); // uniquement sur Android pour double vibration, iPhone l'ignore.
+    }
     setRetournees((ancien) => ancien.map((v, j) => (j === i ? true : v)));
   }
 
@@ -67,15 +75,16 @@ export default function Ouvrir() {
         <Pressable onPress={ouvrir}>
           <LinearGradient colors={["gray", "black"]} style={styles.booster}>
             <Text style={styles.boosterTexte}>BOOSTER{"\n"}ANIME</Text>
+            <Indice />
           </LinearGradient>
         </Pressable>
         <Text style={styles.indice}>
-          Appui sur le booster pour l'ouvrir et découvrir 5 cartes !
+          Booster 0 / 5
         </Text>
         {/* La rangée sous le booster : même largeur que le booster, donc centrée sous lui.
             Les boutons partent de la gauche : les prochains se mettront à droite du "%". */}
         <View style={styles.rangee}>
-          <Pressable style={styles.boutonRond} onPress={()=>{
+          <Pressable style={styles.boutonRond} onPress={() => {
             setIndexOpen(true);
           }}>
             <Text style={styles.boutonRondTexte}>%</Text>
@@ -83,10 +92,10 @@ export default function Ouvrir() {
         </View>
 
         <Modal
-          visible = {indexOpen}
-          transparent = {true}
+          visible={indexOpen}
+          transparent={true}
           animationType="fade"
-          onRequestClose={()=>{setIndexOpen(false)}}>
+          onRequestClose={() => { setIndexOpen(false) }}>
           {/* Le fond sombre qui couvre tout l'écran : le toucher ferme la boîte
               (indispensable sur iPhone, qui n'a pas de bouton retour) */}
           <Pressable style={styles.fondModal} onPress={() => setIndexOpen(false)}>
@@ -124,13 +133,14 @@ export default function Ouvrir() {
           peut sortir deux fois dans un booster. */}
       <View style={styles.grille}>
         {cartes.map((c, i) => (
-          <Pressable key={i} style={styles.carte} onPress={() => retourner(i)} disabled={retournees[i]}>
-            {retournees[i] ? (
-              // Face visible : l'image du personnage
-              <Carte image={c.image} rarete={c.rarete} name={c.nom} />
-            ) : (
-
-              // Face cachée : dos de carte
+          <CarteFlip
+            key={i}
+            style={styles.carte}
+            retournee={retournees[i]}
+            onPress={() => retourner(i)}
+            face={<Carte image={c.image} rarete={c.rarete} name={c.nom} />}
+            dos={
+              // Ta face cachée actuelle, halo compris, sans changement
               <View
                 style={[
                   styles.carteDos,
@@ -139,8 +149,8 @@ export default function Ouvrir() {
               >
                 <Text style={{ fontSize: 30 }}>✨</Text>
               </View>
-            )}
-          </Pressable>
+            }
+          />
         ))}
       </View>
 
@@ -209,7 +219,7 @@ const styles = StyleSheet.create({
   },
   carteFace: { borderWidth: 2, borderColor: "#BDBDBD" },
   indice: { color: "black", fontSize: 13, fontWeight: "bold", textAlign: "center", paddingHorizontal: 50 },
-   halo: {
+  halo: {
     borderWidth: 3,
     borderColor: "#FFD700",      // or vif
     shadowColor: "#FFD700",      // la lueur (iOS)
