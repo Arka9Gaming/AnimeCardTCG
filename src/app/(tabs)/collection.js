@@ -122,6 +122,21 @@ export default function Album() {
             ) : (
               <View style={styles.carteDos}>
                 <Text style={{ fontSize: 30 }}>✨</Text>
+                {/* Couleur de la rareté (bordure dans RARETES). Impossible n'a pas de couleur
+                    ("arc-en-ciel") : on prend son halo, blanc. */}
+                <Text
+                  style={[
+                    styles.texteDos,
+                    {
+                      color:
+                        item.rarete === "IMPOSSIBLE"
+                          ? RARETES.impossible.halo
+                          : RARETES[item.rarete.toLowerCase()].bordure,
+                    },
+                  ]}
+                >
+                  {item.rarete}
+                </Text>
               </View>
             )}
           </Pressable>
@@ -146,6 +161,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center"
   },
+  // Le nom de la rareté, posé en bas du dos de carte (position absolue)
+  texteDos: { position: "absolute", bottom: 10, fontSize: 10, fontWeight: "bold", letterSpacing: 0.5 },
   compteur: { fontSize: 16, color: "#555", textAlign: "center" },
   // Le message quand aucune carte ne correspond à la recherche
   vide: { alignItems: "center", marginTop: 48, paddingHorizontal: 24 },
