@@ -1,6 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useContext, useState } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import Carte from "../../components/Carte";
 import { ouvrirBooster } from "../../components/tirage";
 import { CollectionContext } from "../../context/CollectionContext";
 
@@ -77,13 +78,19 @@ export default function Ouvrir() {
           peut sortir deux fois dans un booster. */}
       <View style={styles.grille}>
         {cartes.map((c, i) => (
-          <Pressable key={i} onPress={() => retourner(i)} disabled={retournees[i]}>
+          <Pressable key={i} style={styles.carte} onPress={() => retourner(i)} disabled={retournees[i]}>
             {retournees[i] ? (
               // Face visible : l'image du personnage
-              <Image source={{ uri: c.image }} style={[styles.carte, styles.carteFace]} />
+              <Carte image={c.image} rarete={c.rarete} name={c.nom} />
             ) : (
-      
-              <View style={[styles.carte, styles.carteDos]}>
+
+              // Face cachée : dos de carte
+              <View
+                style={[
+                  styles.carteDos,
+                  ["LEGENDAIRE", "MYTHIQUE", "IMPOSSIBLE"].includes(String(c.rarete).toUpperCase()) && styles.halo,
+                ]}
+              >
                 <Text style={{ fontSize: 30 }}>✨</Text>
               </View>
             )}
@@ -114,9 +121,26 @@ const styles = StyleSheet.create({
   bouton: { width: "80%", padding: 12, borderRadius: 10, backgroundColor: "#000000", alignItems: "center" },
   boutonGrise: { backgroundColor: "#BDBDBD" },
   boutonTexte: { color: "white", fontSize: 16, fontWeight: "bold" },
-  grille: { width: 270, flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10 },
-  carte: { width: 80, height: 110, borderRadius: 6 },
-  carteDos: { backgroundColor: "#000000", borderWidth: 2, borderColor: "gold", alignItems: "center", justifyContent: "center" },
+  grille: { width: 360, flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 12 },
+  carte: { width: 112, height: 195, borderRadius: 6 },
+  carteDos: {
+    flex: 1,
+    borderRadius: 10,
+    backgroundColor: "#000000",
+    borderWidth: 2,
+    borderColor: "gold",
+    alignItems: "center",
+    justifyContent: "center"
+  },
   carteFace: { borderWidth: 2, borderColor: "#BDBDBD" },
   indice: { color: "black", fontSize: 13, fontWeight: "bold", textAlign: "center", paddingHorizontal: 50 },
+   halo: {
+    borderWidth: 3,
+    borderColor: "#FFD700",      // or vif
+    shadowColor: "#FFD700",      // la lueur (iOS)
+    shadowOffset: { width: 0, height: 0 }, // centrée tout autour
+    shadowOpacity: 1,
+    shadowRadius: 14,            // taille du halo
+    elevation: 14,               // équivalent Android (ombre moins colorée)
+  },
 });
