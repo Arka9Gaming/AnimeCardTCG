@@ -1,9 +1,11 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useContext, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import Carte from "../../components/Carte";
 import { ouvrirBooster } from "../../components/tirage";
 import { CollectionContext } from "../../context/CollectionContext";
+import { RARETES } from "../../utils/rarete";
+
 
 // Nombre total de personnages à collectionner (3 pages x 50)
 const TOTAL_ALBUM = 150;
@@ -21,6 +23,9 @@ export default function Ouvrir() {
   // On récupère seulement ce dont l'écran Ouvrir a besoin.
   // personnages et album se lisent comme avant, ajouterCartes remplace setAlbum.
   const { personnages, album, ajouterCartes } = useContext(CollectionContext);
+
+  const [indexOpen, setIndexOpen] = useState(false);
+
 
   // Tant que l'API n'a pas répondu : roue de chargement,
   // pour ne jamais tirer dans une liste vide.
@@ -48,6 +53,8 @@ export default function Ouvrir() {
   const nbRetournees = retournees.filter(Boolean).length;
   const toutRetourne = nbRetournees === 5;
 
+  const RARETE = ["COMMUNE", "RARE", "LEGENDAIRE", "MYTHIQUE", "IMPOSSIBLE"];
+
   // booster fermé
   if (cartes.length === 0) {
     return (
@@ -65,6 +72,45 @@ export default function Ouvrir() {
         <Text style={styles.indice}>
           Appui sur le booster pour l'ouvrir et découvrir 5 cartes !
         </Text>
+        {/* La rangée sous le booster : même largeur que le booster, donc centrée sous lui.
+            Les boutons partent de la gauche : les prochains se mettront à droite du "%". */}
+        <View style={styles.rangee}>
+          <Pressable style={styles.boutonRond} onPress={()=>{
+            setIndexOpen(true);
+          }}>
+            <Text style={styles.boutonRondTexte}>%</Text>
+          </Pressable>
+        </View>
+
+        <Modal
+          visible = {indexOpen}
+          transparent = {true}
+          animationType="fade"
+          onRequestClose={()=>{setIndexOpen(false)}}>
+          {/* Le fond sombre qui couvre tout l'écran : le toucher ferme la boîte
+              (indispensable sur iPhone, qui n'a pas de bouton retour) */}
+          <Pressable style={styles.fondModal} onPress={() => setIndexOpen(false)}>
+            {/* Le petit rectangle centré */}
+            <View style={styles.boiteModal}>
+              <Text style={styles.titreModal}>Chances par carte</Text>
+              {RARETE.map((r) => {
+                // Couleur de la rareté (noir pour Impossible, dont la bordure est "arc-en-ciel")
+                const couleur = r === "IMPOSSIBLE" ? "#000000" : RARETES[r.toLowerCase()].bordure;
+                return (
+                  <View key={r} style={styles.ligneChance}>
+                    <View style={[styles.badgeRarete, { backgroundColor: couleur }]}>
+                      <Text style={styles.texteBadge}>{r}</Text>
+                    </View>
+                    <Text style={[styles.pourcentage, { color: couleur }]}>
+                      {RARETES[r.toLowerCase()].chance} %
+                    </Text>
+                  </View>
+                );
+              })}
+              <Text style={styles.indiceModal}>Touche à côté pour fermer</Text>
+            </View>
+          </Pressable>
+        </Modal>
       </View>
     );
   }
@@ -116,6 +162,35 @@ export default function Ouvrir() {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: "center", paddingTop: 16, gap: 16, backgroundColor: "#F4F4F8" },
   compteur: { fontSize: 16, color: "#555" },
+  // Rangée de boutons sous le booster : même largeur (150) que lui, boutons alignés à gauche
+  rangee: { width: 150, flexDirection: "row", justifyContent: "flex-start", gap: 8 },
+  boutonRond: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#000000",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  boutonRondTexte: { color: "#FFFFFF", fontSize: 16, fontWeight: "bold" },
+  // Fond du Modal : tout l'écran, noir à 50 % de transparence, contenu centré
+  fondModal: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.5)", alignItems: "center", justifyContent: "center" },
+  // Le rectangle blanc au milieu
+  boiteModal: { width: "80%", backgroundColor: "#FFFFFF", borderRadius: 16, padding: 20 },
+  titreModal: { fontSize: 18, fontWeight: "bold", color: "#2C1A3D", textAlign: "center", marginBottom: 12 },
+  // Une ligne : le badge de la rareté à gauche, le pourcentage à droite
+  ligneChance: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: "#EEE8F5",
+  },
+  badgeRarete: { borderRadius: 12, paddingVertical: 4, paddingHorizontal: 10 },
+  texteBadge: { color: "#FFFFFF", fontSize: 11, fontWeight: "bold", letterSpacing: 0.5 },
+  pourcentage: { fontSize: 16, fontWeight: "bold" },
+  indiceModal: { fontSize: 12, color: "#9A8FAB", textAlign: "center", marginTop: 14 },
   booster: { width: 150, height: 205, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   boosterTexte: { color: "white", fontSize: 18, fontWeight: "bold", textAlign: "center" },
   bouton: { width: "80%", padding: 12, borderRadius: 10, backgroundColor: "#000000", alignItems: "center" },

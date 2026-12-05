@@ -25,6 +25,7 @@ export default function Album() {
   const [searchBarText, setsearchBarText] = useState("");
   const [gotOnly, setGotOnly] = useState(false);
 
+
   // Tant que les données ne sont pas arrivées : roue de chargement
   if (personnages === null) {
     return <ActivityIndicator size="large" style={{ flex: 1 }} />;
@@ -124,19 +125,32 @@ export default function Album() {
                 <Text style={{ fontSize: 30 }}>✨</Text>
                 {/* Couleur de la rareté (bordure dans RARETES). Impossible n'a pas de couleur
                     ("arc-en-ciel") : on prend son halo, blanc. */}
-                <Text
+                {/* Le rond (pastille) autour du nom : bordure de la même couleur que le texte */}
+                <View
                   style={[
-                    styles.texteDos,
+                    styles.pastilleDos,
                     {
-                      color:
+                      borderColor:
                         item.rarete === "IMPOSSIBLE"
                           ? RARETES.impossible.halo
                           : RARETES[item.rarete.toLowerCase()].bordure,
                     },
                   ]}
                 >
-                  {item.rarete}
-                </Text>
+                  <Text
+                    style={[
+                      styles.texteDos,
+                      {
+                        color:
+                          item.rarete === "IMPOSSIBLE"
+                            ? RARETES.impossible.halo
+                            : RARETES[item.rarete.toLowerCase()].bordure,
+                      },
+                    ]}
+                  >
+                    {item.rarete}
+                  </Text>
+                </View>
               </View>
             )}
           </Pressable>
@@ -161,8 +175,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center"
   },
-  // Le nom de la rareté, posé en bas du dos de carte (position absolue)
-  texteDos: { position: "absolute", bottom: 10, fontSize: 10, fontWeight: "bold", letterSpacing: 0.5 },
+  // La pastille arrondie, posée en bas du dos de carte (position absolue)
+  pastilleDos: {
+    position: "absolute",
+    bottom: 10,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingVertical: 1,
+    paddingHorizontal: 3,
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
+  },
+  // Le nom de la rareté dans la pastille
+  texteDos: { fontSize: 6.5, fontWeight: "bold", letterSpacing: 0.2 },
   compteur: { fontSize: 16, color: "#555", textAlign: "center" },
   // Le message quand aucune carte ne correspond à la recherche
   vide: { alignItems: "center", marginTop: 48, paddingHorizontal: 24 },

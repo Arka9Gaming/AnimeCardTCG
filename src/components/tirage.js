@@ -1,3 +1,6 @@
+import { RARETES } from "../utils/rarete";
+
+
 // Tire un personnage au hasard dans la liste.
 // Math.random() donne un nombre entre 0 (inclus) et 1 (exclu).
 // En le multipliant par la longueur puis en arrondissant vers le bas,
@@ -17,19 +20,28 @@ export function tirerPersonnage(personnages) {
 
   return candidats[Math.floor(Math.random() * candidats.length)];
 }
-
+const RARETE = ["commune", "rare", "legendaire", "mythique", "impossible"];
 // Ouvre un booster : crée un tableau de 5 cases et remplit
 // chacune avec un tirage indépendant.
 // On ne supprime jamais un personnage déjà tiré, donc les doublons sont possibles.
 export function ouvrirBooster(personnages) {
   return Array.from({ length: 5 }, () => tirerPersonnage(personnages));
 }
-
 export function tirerRarete() {
+  let chance_prec=0;
   const nombre = Math.random() * 100; // Math.random() donne un nombre entre 0 et 1, on le multiplie par 100 pour avoir un pourcentage.
-  if (nombre < 1.5) return "IMPOSSIBLE";
-  if (nombre < 5.5) return "MYTHIQUE";
-  if (nombre < 14.5) return "LEGENDAIRE";
-  if (nombre < 44.5) return "RARE";
+  if (nombre < RARETES[RARETE[4]].chance) return "IMPOSSIBLE";
+  chance_prec += RARETES[RARETE[4]].chance;
+
+  if (nombre < RARETES[RARETE[3]].chance+chance_prec) return "MYTHIQUE";
+  chance_prec += RARETES[RARETE[3]].chance;
+
+  if (nombre < RARETES[RARETE[2]].chance+chance_prec) return "LEGENDAIRE";
+  chance_prec += RARETES[RARETE[2]].chance;
+
+  if (nombre < RARETES[RARETE[1]].chance+chance_prec) return "RARE";
+  chance_prec += RARETES[RARETE[1]].chance;
   return "COMMUNE";
+  
+  
 }

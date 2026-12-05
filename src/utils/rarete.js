@@ -1,9 +1,9 @@
 export const RARETES = {
-    commune: { chance: 75, rangMax: 150, bordure: "#B0B0B0", fond: "#FFFFFF" },
-    rare: { chance: 20, rangMax: 50, bordure: "#2F5BEA", fond: "#EEF2FF" },
-    legendaire: { chance: 4, rangMax: 15, bordure: "#E6B422", fond: "#FFF8E1", halo: "#FFD700" },
-    mythique: { chance: 0.9, rangMax: 5, bordure: "#8E44AD", fond: "#2C1A3D", halo: "#B266FF" },
-    impossible: { chance: 0.1, rangMax: 1, bordure: "arc-en-ciel", fond: "#000000", halo: "#FFFFFF" },
+    commune: { chance: 55.5, rangMax: 150, bordure: "#B0B0B0", fond: "#FFFFFF" },
+    rare: { chance: 30, rangMax: 50, bordure: "#2F5BEA", fond: "#EEF2FF" },
+    legendaire: { chance: 9, rangMax: 15, bordure: "#E6B422", fond: "#FFF8E1", halo: "#FFD700" },
+    mythique: { chance: 4, rangMax: 5, bordure: "#8E44AD", fond: "#2C1A3D", halo: "#B266FF" },
+    impossible: { chance: 1.5, rangMax: 1, bordure: "arc-en-ciel", fond: "#000000", halo: "#FFFFFF" },
 };
 
 export function getRarete(rank){
