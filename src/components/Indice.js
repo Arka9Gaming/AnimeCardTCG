@@ -16,7 +16,7 @@ export default function Indice() {
     useEffect(() => {
         // 5 s de pause, puis 3 ondes (3 s), et on recommence à l'infini
         const boucle = Animated.loop(
-            Animated.sequence([Animated.delay(3000), ...onde(anim), ...onde(anim), ...onde(anim)])
+            Animated.sequence([Animated.delay(2000), ...onde(anim), ...onde(anim), ...onde(anim)])
         );
         boucle.start();
         // PIÈGE : on arrête l'animation quand on quitte l'écran
