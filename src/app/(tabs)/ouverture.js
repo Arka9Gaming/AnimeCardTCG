@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, Vibration, View } from "react-native";
 import Carte from "../../components/Carte";
 import CarteFlip from "../../components/CarteFlip";
@@ -13,6 +13,9 @@ import { RARETES } from "../../utils/rarete";
 
 // Nombre total de personnages à collectionner (3 pages x 50)
 const TOTAL_ALBUM = 150;
+// Limite de boosters : 5 au maximum, 1 de plus toutes les 10 secondes
+const MAX_BOOSTERS = 5;
+const DELAI_RECHARGE = 10; // en secondes
 
 export default function Ouvrir() {
 
@@ -30,6 +33,32 @@ export default function Ouvrir() {
 
   const [indexOpen, setIndexOpen] = useState(false);
 
+  // boosters = nombre de boosters disponibles (on commence plein).
+  // secondes = temps restant avant le PROCHAIN booster.
+  const [boosters, setBoosters] = useState(MAX_BOOSTERS);
+  const [secondes, setSecondes] = useState(DELAI_RECHARGE);
+
+  // le minuteur. Il tourne seulement s'il manque des boosters.
+  // setInterval appelle la fonction toutes les 1000 ms (1 seconde).
+  // Le return arrête le minuteur (clearInterval) quand boosters change
+  // ou quand on quitte l'écran, sinon on aurait plusieurs minuteurs en même temps.
+  useEffect(() => {
+    if (boosters >= MAX_BOOSTERS) return;
+    const minuteur = setInterval(() => {
+      setSecondes((ancien) => ancien - 1); //(ancien) => ancien - 1, chaque seconde on -1 dans la seconde de base (ancien)
+    }, 1000); // 1000 ms = 1 seconde, le minuteur tourne toutes les 1 seconde
+    return () => clearInterval(minuteur);
+  }, [boosters]); // relance le useEffect à chaque fois que boosters change, sinon il ne relance pas le minuteur
+
+  // quand le compte à rebours arrive à 0,
+  // on gagne 1 booster et on repart à 10 secondes.
+  useEffect(() => {
+    if (secondes <= 0) {
+      setBoosters((ancien) => ancien + 1);
+      setSecondes(DELAI_RECHARGE);
+    }
+  }, [secondes]);
+
 
   // Tant que l'API n'a pas répondu : roue de chargement,
   // pour ne jamais tirer dans une liste vide.
@@ -40,6 +69,12 @@ export default function Ouvrir() {
   // Appui sur "Touche pour ouvrir" : on tire 5 cartes,
   // toutes face cachée, et on les ajoute à l'album.
   function ouvrir() {
+
+    if (boosters === 0) return; // on a plus booster ?, ca n'ouvre plus
+    setBoosters((ancien) => ancien - 1); // lance le minuteur, des qu'on a utilisé 1 booster
+
+
+
     const nouvelles = ouvrirBooster(personnages);
     setCartes(nouvelles);
     setRetournees([false, false, false, false, false]);
@@ -57,9 +92,18 @@ export default function Ouvrir() {
     setRetournees((ancien) => ancien.map((v, j) => (j === i ? true : v)));
   }
 
-  // filter(Boolean) garde seulement les true => nombre de cartes retournées
+
+  // Compte les cartes retournées (garde les true puis les compte)
+  //retournees vaut par exemple [true, false, true, false, false] (true = carte retournée).
   const nbRetournees = retournees.filter(Boolean).length;
+  //// true quand les 5 cartes sont retournées => active le bouton "Nouveau booster"
   const toutRetourne = nbRetournees === 5;
+
+  // Attente = temps restant du booster en recharge + 10 s par autre booster manquant
+  // Ex : il en manque 3, prochain dans 7 s => 7 + 2 * 10 = 27 s
+  // Avec manquants * 10 : on afficherait 30 s, puis 20s puis 10s
+  const manquants = MAX_BOOSTERS - boosters;
+  const attenteTotale = manquants === 0 ? 0 : secondes + (manquants - 1) * DELAI_RECHARGE;
 
   const RARETE = ["COMMUNE", "RARE", "LEGENDAIRE", "MYTHIQUE", "IMPOSSIBLE"];
 
@@ -72,15 +116,27 @@ export default function Ouvrir() {
         </Text>
 
 
-        <Pressable onPress={ouvrir}>
-          <LinearGradient colors={["gray", "black"]} style={styles.booster}>
+        <Pressable onPress={ouvrir} disabled={boosters === 0}>
+          <LinearGradient colors={["gray", "black"]} style={[styles.booster, boosters === 0 && styles.boosterVide]}>
             <Text style={styles.boosterTexte}>BOOSTER{"\n"}ANIME</Text>
             <Indice />
           </LinearGradient>
         </Pressable>
-        <Text style={styles.indice}>
-          Booster 0 / 5
-        </Text>
+
+
+        <View style={styles.rangeeCadres}>
+          <View style={styles.cadre}>
+            <Text style={styles.cadreTitre}>Recharge</Text>
+            <Text style={styles.cadreValeur}>
+              {manquants === 0 ? "Plein" : attenteTotale + " s"}
+            </Text>
+          </View>
+          <View style={styles.cadre}>
+            <Text style={styles.cadreTitre}>Boosters</Text>
+            <Text style={styles.cadreValeur}>{boosters} / {MAX_BOOSTERS}</Text>
+          </View>
+        </View>
+
         {/* La rangée sous le booster : même largeur que le booster, donc centrée sous lui.
             Les boutons partent de la gauche : les prochains se mettront à droite du "%". */}
         <View style={styles.rangee}>
@@ -202,6 +258,20 @@ const styles = StyleSheet.create({
   pourcentage: { fontSize: 16, fontWeight: "bold" },
   indiceModal: { fontSize: 12, color: "#9A8FAB", textAlign: "center", marginTop: 14 },
   booster: { width: 150, height: 205, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  boosterVide: { opacity: 0.4 },
+  // Les deux cadres : en ligne, centrés, 12 px entre eux
+  rangeeCadres: { flexDirection: "row", justifyContent: "center", gap: 12 },
+  cadre: {
+    width: 70,
+    paddingVertical: 5,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: "#000000",
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+  },
+  cadreTitre: { fontSize: 12, color: "#555" },
+  cadreValeur: { fontSize: 15, fontWeight: "bold", color: "#000000" },
   boosterTexte: { color: "white", fontSize: 18, fontWeight: "bold", textAlign: "center" },
   bouton: { width: "80%", padding: 12, borderRadius: 10, backgroundColor: "#000000", alignItems: "center" },
   boutonGrise: { backgroundColor: "#BDBDBD" },
