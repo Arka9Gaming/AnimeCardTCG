@@ -1,6 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useContext, useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, Vibration, View } from "react-native";
+import { useContext, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Animated, Modal, Pressable, StyleSheet, Text, Vibration, View } from "react-native";
 import Carte from "../../components/Carte";
 import CarteFlip from "../../components/CarteFlip";
 import Indice from "../../components/Indice";
@@ -59,6 +59,28 @@ export default function Ouvrir() {
     }
   }, [secondes]);
 
+  // Valeurs animées (comme dans Indice.js) : déplacement du booster et opacité du message
+  const tremble = useRef(new Animated.Value(0)).current;
+  const opaciteMessage = useRef(new Animated.Value(0)).current;
+
+  function boosterBloque() {
+    // Gauche-droite rapide (50 ms par mouvement), puis retour au centre
+    Animated.sequence([
+      Animated.timing(tremble, { toValue: 10, duration: 50, useNativeDriver: true }),
+      Animated.timing(tremble, { toValue: -10, duration: 50, useNativeDriver: true }),
+      Animated.timing(tremble, { toValue: 10, duration: 50, useNativeDriver: true }),
+      Animated.timing(tremble, { toValue: -10, duration: 50, useNativeDriver: true }),
+      Animated.timing(tremble, { toValue: 0, duration: 50, useNativeDriver: true }),
+    ]).start();
+
+    // Message visible d'un coup, reste 1 s, puis disparaît en 1,5 s
+    opaciteMessage.setValue(1);
+    Animated.sequence([
+      Animated.delay(0),
+      Animated.timing(opaciteMessage, { toValue: 0, duration: 1000, useNativeDriver: true }),
+    ]).start();
+  }
+
 
   // Tant que l'API n'a pas répondu : roue de chargement,
   // pour ne jamais tirer dans une liste vide.
@@ -70,7 +92,10 @@ export default function Ouvrir() {
   // toutes face cachée, et on les ajoute à l'album.
   function ouvrir() {
 
-    if (boosters === 0) return; // on a plus booster ?, ca n'ouvre plus
+    if (boosters === 0) {
+      boosterBloque(); // on a plus booster ?, ca n'ouvre plus
+      return;
+    }
     setBoosters((ancien) => ancien - 1); // lance le minuteur, des qu'on a utilisé 1 booster
 
 
@@ -116,11 +141,21 @@ export default function Ouvrir() {
         </Text>
 
 
-        <Pressable onPress={ouvrir} disabled={boosters === 0}>
-          <LinearGradient colors={["gray", "black"]} style={[styles.booster, boosters === 0 && styles.boosterVide]}>
-            <Text style={styles.boosterTexte}>BOOSTER{"\n"}ANIME</Text>
-            <Indice />
-          </LinearGradient>
+        <Pressable onPress={ouvrir}>
+          <Animated.View style={{ transform: [{ translateX: tremble }] }}>
+            <LinearGradient colors={["gray", "black"]} style={[styles.booster, boosters === 0 && styles.boosterVide]}>
+              <Text style={styles.boosterTexte}>BOOSTER{"\n"}ANIME</Text>
+              {/*l'onde s'affiche seulement s'il reste des boosters */}
+              {boosters > 0 && <Indice />}
+            </LinearGradient>
+          </Animated.View>
+
+          {/* Message posé devant le booster. pointerEvents="none" : l'appui le traverse */}
+          <Animated.View style={[styles.message, { opacity: opaciteMessage }]} pointerEvents="none">
+            <Text style={styles.messageTexte}>
+              Veuillez attendre {secondes} s pour avoir le prochain booster
+            </Text>
+          </Animated.View>
         </Pressable>
 
 
@@ -259,6 +294,26 @@ const styles = StyleSheet.create({
   indiceModal: { fontSize: 12, color: "#9A8FAB", textAlign: "center", marginTop: 14 },
   booster: { width: 150, height: 205, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   boosterVide: { opacity: 0.4 },
+  // Message par-dessus le booster : position absolute + 0 partout = même taille que lui
+  message: {
+    position: "absolute",
+    top: 0,
+    left: -75,
+    right: -75,
+    bottom: 100,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  messageTexte: {
+
+    color: "black",
+    fontSize: 14,
+    fontWeight: "bold",
+    textAlign: "center",
+    padding: 8,
+    borderRadius: 8,
+    overflow: "hidden", // sinon borderRadius ne s'applique pas au fond sur iPhone
+  },
   // Les deux cadres : en ligne, centrés, 12 px entre eux
   rangeeCadres: { flexDirection: "row", justifyContent: "center", gap: 12 },
   cadre: {
