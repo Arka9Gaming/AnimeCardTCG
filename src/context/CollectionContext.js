@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useEffect, useState } from "react";
 import { chargerPersonnages } from "../components/api";
 
@@ -21,15 +22,30 @@ export function CollectionProvider({ children }) {
   // Avant, ce state était dans ouverture.js. Ici, tous les écrans le voient.
   const [album, setAlbum] = useState([]);
 
+  async function charger_collection(){
+    const collection = await AsyncStorage.getItem("album");
+    if(collection !== null){
+      setAlbum(JSON.parse(collection));
+    }
+  }
+
   // Chargement des personnages au démarrage de l'app (une seule fois grâce au []).
   useEffect(() => {
     chargerPersonnages().then(setPersonnages);
+    charger_collection();
   }, []);
 
   // ÉTAPE 3 : une fonction pour ajouter les cartes d'un booster à l'album.
   // new Set(...) enlève les doublons, [... ] le retransforme en tableau.
   function ajouterCartes(cartes) {
-    setAlbum((ancien) => [...new Set([...ancien, ...cartes.map((c) => c.id)])]);
+    const nouveaux = [...new Set([...album, ...cartes.map((c) => c.id)])];
+    setAlbum(nouveaux);
+    AsyncStorage.setItem("album", JSON.stringify(nouveaux));
+  }
+
+  function vider_collection(){
+    setAlbum([]);
+    AsyncStorage.setItem("album", JSON.stringify([]));
   }
 
   // ÉTAPE 4 : on met dans la boîte ce que les écrans pourront lire.
@@ -37,7 +53,7 @@ export function CollectionProvider({ children }) {
   // PIÈGE : on écrit {{ ... }} : les premières accolades = du JavaScript dans le JSX,
   // les secondes = l'objet (même chose que style={{ flex: 1 }}).
   return (
-    <CollectionContext.Provider value={{ personnages, album, ajouterCartes }}>
+    <CollectionContext.Provider value={{ personnages, album, ajouterCartes, vider_collection }}>
       {children}
     </CollectionContext.Provider>
   );
