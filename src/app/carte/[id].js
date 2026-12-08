@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useContext, useEffect, useState } from "react";
 import { ActivityIndicator, Image, ScrollView, Text, View } from "react-native";
-import Carte from "../../components/Carte";
+import CarteHolo from "../../components/CarteHolo";
 import { CollectionContext } from "../../context/CollectionContext";
 
 
@@ -76,7 +76,7 @@ export default function AnimeCardDescription(){
                 Si on ne connaît pas la rareté (personnage introuvable), on garde l'image simple. */}
             {perso ? (
                 <View style={{ width: 240 }}>
-                    <Carte image={animeCard.image.large} rarete={perso.rarete} name={animeCard.name.full} hauteurImage={320} tailleNom={25} />
+                     <CarteHolo image={animeCard.image.large} rarete={perso.rarete} name={animeCard.name.full} hauteurImage={320} tailleNom={25} />
                 </View>
             ) : (
                 <Image source = {{uri : animeCard.image.large}} style={{ width: 230, height: 345, borderRadius: 16 }}/>

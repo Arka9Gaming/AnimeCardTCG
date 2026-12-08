@@ -1,5 +1,6 @@
 import { Image, StyleSheet, Text, View } from "react-native";
 import { RARETES } from "../utils/rarete";
+import Reflet from "./Reflet";
 
 // Les 5 couleurs de la bordure arc-en-ciel (carte Impossible)
 const ARC_EN_CIEL = ["#FF3B3B", "#FF9F1C", "#FFE14D", "#2ECC71", "#3B82F6"];
@@ -9,10 +10,15 @@ const ARC_EN_CIEL = ["#FF3B3B", "#FF9F1C", "#FFE14D", "#2ECC71", "#3B82F6"];
 // hauteurImage et tailleNom ont une valeur par défaut (séance 2, diapo 17) :
 // la Collection et l'Ouverture ne les donnent pas (petites cartes),
 // la fiche détail les donne pour afficher une grande carte.
-export default function Carte({ image, rarete, name, hauteurImage = 150, tailleNom = 10 }) {
+export default function Carte({ image, rarete, name, hauteurImage = 150, tailleNom = 10, inclinaison = null }) {
   // rarete vaut "COMMUNE", "RARE"... : RARETES utilise des noms en minuscules
   const config = RARETES[rarete.toLowerCase()];
   const sombre = rarete === "MYTHIQUE" || rarete === "IMPOSSIBLE";
+  // holo = true si la carte est holographique (Légendaire, Mythique ou Impossible)
+  const holo = rarete === "LEGENDAIRE" || rarete === "MYTHIQUE" || rarete === "IMPOSSIBLE";
+
+  //reflet seulement si on a une inclinaison
+  const avecReflet = holo && inclinaison !== null;
 
   // Le contenu de la carte : l'image et le nom de la rareté
   const contenu = (
@@ -27,6 +33,8 @@ export default function Carte({ image, rarete, name, hauteurImage = 150, tailleN
       >
         {name}
       </Text>
+       {/*posé en dernier = par-dessus l'image, coupé par overflow "hidden" */}
+      {avecReflet && <Reflet rarete={rarete} inclinaison={inclinaison} />}
     </View>
   );
 
