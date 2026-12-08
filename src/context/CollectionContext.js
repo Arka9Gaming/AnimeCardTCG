@@ -27,7 +27,6 @@ export function CollectionProvider({ children }) {
   }, []);
 
   // ÉTAPE 3 : une fonction pour ajouter les cartes d'un booster à l'album.
-  // C'est exactement ta ligne de ouverture.js, déplacée ici.
   // new Set(...) enlève les doublons, [... ] le retransforme en tableau.
   function ajouterCartes(cartes) {
     setAlbum((ancien) => [...new Set([...ancien, ...cartes.map((c) => c.id)])]);
