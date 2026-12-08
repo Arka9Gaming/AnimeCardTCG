@@ -117,7 +117,6 @@ export default function CarteHolo({ image, rarete, name, hauteurImage, tailleNom
   // 0.5 = MAX_DEGRES ; clamp = la carte ne dépasse jamais cet angle
   const rotationY = inclinaison.x.interpolate({ inputRange: [-0.5, 0.5], outputRange: [-MAX_DEGRES + "deg", MAX_DEGRES + "deg"], extrapolate: "clamp" });
   const rotationX = inclinaison.y.interpolate({ inputRange: [-0.5, 0.5], outputRange: [MAX_DEGRES + "deg", -MAX_DEGRES + "deg"], extrapolate: "clamp" });
-  // MODIFIÉ (fin)
 
   // Intensité de chaque lumière : 0.3 à plat, 1 du côté opposé à la pente, 0 du côté penché
   const fort = { inputRange: [-0.5, 0, 0.5], outputRange: [1, 0.3, 0], extrapolate: "clamp" };
