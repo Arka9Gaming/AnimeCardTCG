@@ -1,6 +1,8 @@
 import { Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, ScrollView, Text } from "react-native";
+import { useContext, useEffect, useState } from "react";
+import { ActivityIndicator, Image, ScrollView, Text, View } from "react-native";
+import Carte from "../../components/Carte";
+import { CollectionContext } from "../../context/CollectionContext";
 
 
 const API = "https://graphql.anilist.co";
@@ -40,6 +42,10 @@ export default function AnimeCardDescription(){
     const {id} = useLocalSearchParams();
     const [animeCard, setAnimeCard] = useState(null);
 
+    // La rareté n'est pas dans la réponse d'AniList : elle vient du rang,
+    // calculé dans la liste des 150 personnages du Context.
+    const { personnages } = useContext(CollectionContext);
+
     async function chargerUnPersonnage(){
         const reponse = await fetch(API, {
             method: "POST",
@@ -58,12 +64,25 @@ export default function AnimeCardDescription(){
         return <ActivityIndicator size="large" style={{ flex: 1 }} />;
     };
 
+    // On retrouve ce personnage dans la liste du Context pour connaître sa rareté.
+    // find + Number() : comme la fiche Pokémon (séance 6, diapo 4), car id est un texte.
+    // Si la liste n'est pas encore là (null), perso vaut null.
+    const perso = personnages === null ? null : personnages.find((p) => p.id === Number(id));
+
     return(
         <ScrollView style={{ flex: 1 }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ alignItems: "center", padding: 24 }}>
             <Stack.Screen options={{ title: animeCard.name.full, headerBackTitle: "Retour" }} />
-            <Image source = {{uri : animeCard.image.large}} style={{ width: 230, height: 345, borderRadius: 16 }}/>
-            <Text style={{ fontSize: 26, fontWeight: "bold", textAlign: "center", marginTop: 16, color: "#2C1A3D" }}>{animeCard.name.full}</Text>
-            <Text style={{ fontSize: 15, lineHeight: 22, color: "#444444", marginTop: 16 }}>{nettoyer(animeCard.description)}</Text>
+            {/* La même carte que dans la Collection (bordure, halo, nom coloré), en grand.
+                Si on ne connaît pas la rareté (personnage introuvable), on garde l'image simple. */}
+            {perso ? (
+                <View style={{ width: 240 }}>
+                    <Carte image={animeCard.image.large} rarete={perso.rarete} name={animeCard.name.full} hauteurImage={320} tailleNom={25} />
+                </View>
+            ) : (
+                <Image source = {{uri : animeCard.image.large}} style={{ width: 230, height: 345, borderRadius: 16 }}/>
+            )}
+            <Text>{"\n"}</Text>
+            <Text style={{ fontSize: 17, lineHeight: 26, color: "#444444", marginTop: 16 }}>{nettoyer(animeCard.description)}</Text>
         </ScrollView>
         
     );

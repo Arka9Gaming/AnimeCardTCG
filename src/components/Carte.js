@@ -6,7 +6,10 @@ const ARC_EN_CIEL = ["#FF3B3B", "#FF9F1C", "#FFE14D", "#2ECC71", "#3B82F6"];
 
 // Une carte de la collection : son image et sa rareté.
 // Le style change selon la rareté (cahier des charges, section 3.1).
-export default function Carte({ image, rarete, name }) {
+// hauteurImage et tailleNom ont une valeur par défaut (séance 2, diapo 17) :
+// la Collection et l'Ouverture ne les donnent pas (petites cartes),
+// la fiche détail les donne pour afficher une grande carte.
+export default function Carte({ image, rarete, name, hauteurImage = 150, tailleNom = 10 }) {
   // rarete vaut "COMMUNE", "RARE"... : RARETES utilise des noms en minuscules
   const config = RARETES[rarete.toLowerCase()];
   const sombre = rarete === "MYTHIQUE" || rarete === "IMPOSSIBLE";
@@ -14,8 +17,14 @@ export default function Carte({ image, rarete, name }) {
   // Le contenu de la carte : l'image et le nom de la rareté
   const contenu = (
     <View style={[styles.interieur, { backgroundColor: config.fond }]}>
-      <Image source={{ uri: image }} style={styles.image} />
-      <Text style={[styles.rarete, { color: sombre ? "#FFFFFF" : config.bordure }, rarete === "COMMUNE" && styles.rareteCommune]}>
+      <Image source={{ uri: image }} style={[styles.image, { height: hauteurImage }]} />
+      <Text
+        style={[
+          styles.rarete,
+          { color: sombre ? "#FFFFFF" : config.bordure, fontSize: tailleNom },
+          rarete === "COMMUNE" && styles.rareteCommune,
+        ]}
+      >
         {name}
       </Text>
     </View>

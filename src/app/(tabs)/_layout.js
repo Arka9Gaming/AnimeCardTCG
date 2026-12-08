@@ -1,12 +1,10 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-// même chemin que dans ouverture.js : on remonte 3 dossiers jusqu'à la racine
-import { CollectionProvider } from "../../context/CollectionContext";
 
+// Le CollectionProvider est maintenant dans le _layout.js racine (src/app/_layout.js),
+// pour que la fiche carte/[id] puisse aussi lire le Context.
 export default function TabsLayout() {
   return (
-    // tout ce qui est à l'intérieur (les 2 onglets) peut lire le Context
-    <CollectionProvider>
       <Tabs
         // Couleurs de l'onglet actif / inactif (texte + icône), pour toute la barre
         screenOptions={{ tabBarActiveTintColor: "#2C1A3D", tabBarInactiveTintColor: "#9A8FAB" }}
@@ -32,6 +30,5 @@ export default function TabsLayout() {
           }}
         />
       </Tabs>
-    </CollectionProvider>
   );
 }
