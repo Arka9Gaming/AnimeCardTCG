@@ -16,7 +16,7 @@ const RARETE = ["TOUTES", "COMMUNE", "RARE", "LEGENDAIRE", "MYTHIQUE", "IMPOSSIB
 // -------------------------------------------------------------
 export default function Album() {
   //les personnages et l'album viennent du Context
-  const { personnages, album } = useContext(CollectionContext);
+  const { personnages, album, ajouterPersonnage, vider_collection } = useContext(CollectionContext);
 
   //le filtre de rareté et le texte de recherche
   // restent locaux à l'écran Album (useState).
@@ -101,6 +101,10 @@ export default function Album() {
                 </Pressable>
               );
             })}
+
+            <Pressable onPress={()=>vider_collection()}>
+              <Text>CLEAR</Text>
+            </Pressable>
           </View>
         </View>
       }
