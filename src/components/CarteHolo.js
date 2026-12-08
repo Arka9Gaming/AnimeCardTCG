@@ -53,7 +53,7 @@ function Lueur({ cote, couleur, opacite }) {
   );
 }
 
-const SENSIBILITE = 1.5; 
+const SENSIBILITE = 2; 
 const EN_DEGRES = 180 / Math.PI; // radians (Math.atan2) -> degrés
 const LISSAGE = 0.1; // 20 % de la nouvelle mesure à chaque fois : enlève les tremblements
 const RETOUR = 0.03; // la position "face à l'écran" suit la main en 2-3 secondes
