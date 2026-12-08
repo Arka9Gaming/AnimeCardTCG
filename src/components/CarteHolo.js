@@ -53,11 +53,11 @@ function Lueur({ cote, couleur, opacite }) {
   );
 }
 
-const SENSIBILITE = 2; 
+const SENSIBILITE = 1.75; 
 const EN_DEGRES = 180 / Math.PI; // radians (Math.atan2) -> degrés
 const LISSAGE = 0.1; // 20 % de la nouvelle mesure à chaque fois : enlève les tremblements
 const RETOUR = 0.03; // la position "face à l'écran" suit la main en 2-3 secondes
-const MAX_DEGRES = 50; // la carte ne tourne pas plus que 50°
+const MAX_DEGRES = 46; // la carte ne tourne pas plus que 46°
 
 export default function CarteHolo({ image, rarete, name, hauteurImage, tailleNom }) {
   // inclinaison : de combien la carte penche (de -0.5 à 0.5, utilisé par la rotation, les lumières et le reflet)
