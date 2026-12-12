@@ -26,6 +26,10 @@ export default function Ouvrir() {
   // retournees[i] vaut true si la carte numéro i est face visible.
   const [retournees, setRetournees] = useState([]);
 
+  // nouveautes[i] vaut true si la carte numéro i n'était pas encore dans l'album
+  // au moment de l'ouverture du booster (même principe que retournees).
+  const [nouveautes, setNouveautes] = useState([]);
+
   // useContext ouvre la boîte partagée et renvoie l'objet "value" du Provider.
   // On récupère seulement ce dont l'écran Ouvrir a besoin.
   // personnages et album se lisent comme avant, ajouterCartes remplace setAlbum.
@@ -103,6 +107,11 @@ export default function Ouvrir() {
     const nouvelles = ouvrirBooster(personnages);
     setCartes(nouvelles);
     setRetournees([false, false, false, false, false]);
+
+    // AVANT d'ajouter les cartes à l'album : une carte est nouvelle
+    // si son id n'est pas (!) déjà dans l'album.
+    // Après ajouterCartes, elles y seraient toutes, et aucune ne serait "nouvelle".
+    setNouveautes(nouvelles.map((c) => !album.includes(c.id)));
 
     ajouterCartes(nouvelles);
   }
@@ -224,8 +233,15 @@ export default function Ouvrir() {
           peut sortir deux fois dans un booster. */}
       <View style={styles.grille}>
         {cartes.map((c, i) => (
+          // Un View autour : le map ne peut renvoyer qu'un élément par carte (l'étiquette + la carte)
+          <View key={i} style={styles.emplacement}>
+          {/* L'étiquette, seulement si la carte est nouvelle ET déjà retournée (pas de spoiler) */}
+          {nouveautes[i] && retournees[i] && (
+            <View style={styles.etiquetteNouveau}>
+              <Text style={styles.texteNouveau}>NOUVEAU</Text>
+            </View>
+          )}
           <CarteFlip
-            key={i}
             style={styles.carte}
             retournee={retournees[i]}
             onPress={() => retourner(i)}
@@ -242,6 +258,7 @@ export default function Ouvrir() {
               </View>
             }
           />
+          </View>
         ))}
       </View>
 
@@ -333,6 +350,24 @@ const styles = StyleSheet.create({
   boutonTexte: { color: "white", fontSize: 16, fontWeight: "bold" },
   grille: { width: 360, flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 12 },
   carte: { width: 112, height: 195, borderRadius: 6 },
+  // La case d'une carte : même taille que la carte, pour que la grille ne bouge pas
+  emplacement: { width: 112, height: 195 },
+  // L'étiquette NOUVEAU : posée à cheval sur le haut de la carte (position absolue),
+  // zIndex/elevation pour passer devant la carte et son halo
+  etiquetteNouveau: {
+    position: "absolute",
+    top: -10,
+    alignSelf: "center",
+    zIndex: 10,
+    elevation: 10,
+    backgroundColor: "#FF3B5C",
+    borderRadius: 10,
+    paddingVertical: 3,
+    paddingHorizontal: 10,
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+  },
+  texteNouveau: { color: "#FFFFFF", fontSize: 10, fontWeight: "bold", letterSpacing: 1 },
   carteDos: {
     flex: 1,
     borderRadius: 10,
